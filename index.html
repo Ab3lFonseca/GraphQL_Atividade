@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buscar Usuários</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 20px 0;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .usuario {
+      background: white;
+      margin: 10px 0;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0px 2px 5px rgba(0,0,0,0.1);
+    }
+    .usuario h3 {
+      margin: 0;
+    }
+    .usuario p {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Lista de Usuários</h1>
+  <button onclick="buscarCaras()">Carregar Usuários</button>
+  <div id="listaUsuarios"></div>
+
+  <script>
+  async function buscarCaras(){
+
+  const query = `
+ query {
+  users(options: { paginate: { page: 1, limit: 5 } }) {
+    data {
+      id
+      name
+      email
+      phone
+      address {
+        city
+      }
+    }
+  }
+}
+
+  `;
+  
+      try {
+        const resposta = await fetch("https://graphqlzero.almansi.me/api",{
+        method : "POST",
+        headers : {
+          "Content-Type": "application/json"
+        },
+        body : JSON.stringify({ query })
+        });
+        const usuarios = await resposta.json();
+        const usuariosData = usuarios.data.users.data;
+
+        const container = document.getElementById("listaUsuarios");
+        container.innerHTML = ""; // limpa antes de carregar
+
+        usuariosData.forEach(users => {
+          const div = document.createElement("div");
+          div.classList.add("usuario");
+          div.innerHTML = `
+            <h3>${users.name}</h3>
+            <p><b>Email:</b> ${users.email}</p>
+            <p><b>Telefone:</b> ${users.phone}</p>
+            <p><b>Cidade:</b> ${users.address.city}</p>
+          `;
+          container.appendChild(div);
+        }); 
+
+      } catch (erro) {
+        alert("Erro ao buscar usuários: " + erro.message);
+      }
+    }
+  </script>
+</body>
+</html>
